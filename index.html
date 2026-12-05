@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Психолог | Пространство для себя</title>
+<title>Место быть | Психолог</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,9 +14,9 @@
 :root {
     --bg: #fbf7f4;
     --bg-light: #fffdfb;
-    --pink: #ead1d0;
-    --pink-dark: #c58f91;
-    --pink-light: #f5e8e5;
+    --pink: #f0c6c9;
+    --pink-dark: #d47f89;
+    --pink-light: #f9e3e4;
     --text: #403735;
     --muted: #827674;
     --line: #eadfda;
@@ -161,6 +161,14 @@ h1 {
 h1 span, h2 span {
     color: var(--pink-dark);
     font-style: italic;
+}
+
+.hero-tagline {
+    color: var(--pink-dark);
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-style: italic;
+    margin: -10px 0 20px;
 }
 
 .hero-description {
@@ -694,6 +702,242 @@ footer {
         font-size: 34px;
     }
 }
+
+
+/* Небольшая полировка исходного оформления без смены его стиля и палитры */
+html {
+    scroll-padding-top: 92px;
+    scroll-behavior: smooth;
+}
+
+section[id] {
+    scroll-margin-top: 92px;
+}
+
+::selection {
+    background: var(--pink);
+    color: var(--text);
+}
+
+header {
+    transition: box-shadow .25s ease, background .25s ease;
+}
+
+.nav-links a:not(.nav-button) {
+    position: relative;
+    padding: 8px 0;
+}
+
+.nav-links a:not(.nav-button)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: 2px;
+    height: 1px;
+    background: var(--pink-dark);
+    transition: right .25s ease;
+}
+
+.nav-links a:not(.nav-button):hover::after,
+.nav-links a:not(.nav-button):focus-visible::after {
+    right: 0;
+}
+
+.nav-button,
+.button,
+.button-outline {
+    transition: background .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+
+.button:hover,
+.nav-button:hover {
+    box-shadow: 0 8px 20px rgba(212, 127, 137, .23);
+}
+
+.hero-image,
+.about-image {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 68% 28%, rgba(255,255,255,.82) 0 10%, transparent 10.5%),
+        radial-gradient(ellipse at 32% 75%, rgba(234,209,208,.72) 0 18%, transparent 18.5%),
+        linear-gradient(145deg, #fff0ef, #f7dfe0 58%, #f0c6c9);
+}
+
+.hero-image::before,
+.about-image::before {
+    content: "";
+    position: absolute;
+    width: 58%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(212, 127, 137, .38);
+    border-radius: 50%;
+    top: 17%;
+    left: 21%;
+}
+
+.hero-image::after,
+.about-image::after {
+    content: "";
+    position: absolute;
+    width: 38%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 253, 251, .48);
+    right: 8%;
+    bottom: 7%;
+    filter: blur(1px);
+}
+
+.about-image {
+    min-height: 430px;
+    border-radius: 8px 120px 8px 8px;
+}
+
+.card,
+.method,
+.price-card,
+.booking-form,
+.contact-box {
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.card {
+    border-radius: 7px;
+}
+
+.card:hover {
+    border-color: rgba(212, 127, 137, .58);
+}
+
+.method {
+    border-radius: 0 6px 6px 0;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    background: var(--bg-light);
+    box-shadow: 0 0 0 3px rgba(212, 127, 137, .15);
+}
+
+.faq-question {
+    transition: color .2s ease;
+}
+
+.faq-question:hover {
+    color: var(--pink-dark);
+}
+
+.faq-question:focus-visible,
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--pink-dark);
+    outline-offset: 4px;
+}
+
+.contact-box {
+    border-radius: 4px;
+}
+
+@media (max-width: 700px) {
+    html { scroll-padding-top: 74px; }
+    section[id] { scroll-margin-top: 74px; }
+
+    .hero-image {
+        min-height: 300px;
+        border-radius: 120px 120px 8px 8px;
+    }
+
+    .about-image {
+        min-height: 260px;
+        border-radius: 8px 85px 8px 8px;
+    }
+
+    .nav-links {
+        box-shadow: 0 14px 25px rgba(64, 55, 53, .06);
+    }
+
+    .price-row {
+        align-items: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+
+
+/* Плавное появление блоков при прокрутке */
+.motion-ready .scroll-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity .75s ease var(--reveal-delay, 0ms),
+        transform .75s cubic-bezier(.2, .65, .25, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+.motion-ready .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.faq-answer {
+    display: block;
+    max-height: 0;
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    transition:
+        max-height .4s ease,
+        opacity .3s ease,
+        padding .3s ease;
+}
+
+.faq-item.active .faq-answer {
+    max-height: 220px;
+    padding-top: 0;
+    padding-bottom: 22px;
+    opacity: 1;
+}
+
+.faq-question span:last-child {
+    display: inline-block;
+    transition: transform .3s ease;
+}
+
+.faq-item.active .faq-question span:last-child {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-ready .scroll-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    .faq-answer,
+    .faq-question span:last-child {
+        transition: none;
+    }
+}
+
 </style>
 </head>
 
@@ -701,9 +945,9 @@ footer {
 
 <header>
     <div class="container navbar">
-        <a href="#home" class="logo">Психолог<span>.</span></a>
+        <a href="#home" class="logo">Место быть<span>.</span></a>
 
-        <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="navLinks">☰</button>
 
         <nav class="nav-links" id="navLinks">
             <a href="#home">Главная</a>
@@ -723,7 +967,8 @@ footer {
 <section class="hero" id="home">
     <div class="container hero-grid">
         <div>
-            <div class="eyebrow">Пространство для себя</div>
+            <div class="eyebrow">ПСИХОЛОГИЧЕСКОЕ ПРОСТРАНСТВО</div>
+            <p class="hero-tagline">«Здесь можно быть собой.»</p>
             <h1>Путь к себе начинается с <span>понимания</span></h1>
             <p class="hero-description">
                 Иногда важно просто остановиться, услышать себя и позволить себе быть настоящим.
@@ -733,21 +978,13 @@ footer {
             <div class="hero-note">Бережное отношение и конфиденциальность</div>
         </div>
 
-        <div class="hero-image">
-            <!-- Замените ссылку ниже на фотографию психолога -->
-            <div class="photo-placeholder">
-                <strong>Ваша фотография</strong>
-                <small>Здесь будет фотография психолога</small>
-            </div>
-        </div>
+        <div class="hero-image" aria-hidden="true"></div>
     </div>
 </section>
 
 <section class="section section-white" id="about">
     <div class="container about-grid">
-        <div class="about-image">
-            Здесь можно разместить дополнительную фотографию
-        </div>
+        <div class="about-image" aria-hidden="true"></div>
 
         <div class="about-text">
             <div class="eyebrow">Немного обо мне</div>
@@ -955,7 +1192,7 @@ footer {
 
         <div class="faq-list">
             <div class="faq-item">
-                <button class="faq-question">
+                <button class="faq-question" aria-expanded="false" type="button">
                     <span>Как проходит первая консультация?</span>
                     <span>+</span>
                 </button>
@@ -966,7 +1203,7 @@ footer {
             </div>
 
             <div class="faq-item">
-                <button class="faq-question">
+                <button class="faq-question" aria-expanded="false" type="button">
                     <span>Можно ли обратиться онлайн?</span>
                     <span>+</span>
                 </button>
@@ -976,7 +1213,7 @@ footer {
             </div>
 
             <div class="faq-item">
-                <button class="faq-question">
+                <button class="faq-question" aria-expanded="false" type="button">
                     <span>Нужно ли готовиться к встрече?</span>
                     <span>+</span>
                 </button>
@@ -986,7 +1223,7 @@ footer {
             </div>
 
             <div class="faq-item">
-                <button class="faq-question">
+                <button class="faq-question" aria-expanded="false" type="button">
                     <span>Будет ли информация конфиденциальной?</span>
                     <span>+</span>
                 </button>
@@ -997,7 +1234,7 @@ footer {
             </div>
 
             <div class="faq-item">
-                <button class="faq-question">
+                <button class="faq-question" aria-expanded="false" type="button">
                     <span>Сколько нужно консультаций?</span>
                     <span>+</span>
                 </button>
@@ -1027,8 +1264,8 @@ footer {
 
 <footer>
     <div class="container footer-content">
-        <div class="footer-logo">Психолог.</div>
-        <div class="footer-text">Пространство для себя · © 2026</div>
+        <div class="footer-logo">Место быть.</div>
+        <div class="footer-text">Здесь можно быть собой · © 2026</div>
         <div class="footer-text">Все права защищены</div>
     </div>
 </footer>
@@ -1039,13 +1276,16 @@ const navLinks = document.getElementById('navLinks');
 
 menuToggle.addEventListener('click', () => {
     navLinks.classList.toggle('open');
-    menuToggle.textContent = navLinks.classList.contains('open') ? '×' : '☰';
+    const isOpen = navLinks.classList.contains('open');
+    menuToggle.textContent = isOpen ? '×' : '☰';
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
 });
 
 document.querySelectorAll('.nav-links a').forEach(link => {
     link.addEventListener('click', () => {
         navLinks.classList.remove('open');
         menuToggle.textContent = '☰';
+        menuToggle.setAttribute('aria-expanded', 'false');
     });
 });
 
@@ -1057,11 +1297,13 @@ document.querySelectorAll('.faq-question').forEach(button => {
         document.querySelectorAll('.faq-item').forEach(faq => {
             faq.classList.remove('active');
             faq.querySelector('.faq-question span:last-child').textContent = '+';
+            faq.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
         });
 
         if (!isActive) {
             item.classList.add('active');
             button.querySelector('span:last-child').textContent = '−';
+            button.setAttribute('aria-expanded', 'true');
         }
     });
 });
@@ -1075,6 +1317,57 @@ document.getElementById('bookingForm').addEventListener('submit', function(event
 
     this.reset();
 });
+
+// Плавное появление разделов и карточек при прокрутке
+document.documentElement.classList.add('motion-ready');
+
+const revealTargets = document.querySelectorAll(
+    '.section .container > *, .hero-content, .hero-image, .card, .method, .price-card, .booking-form, .faq-item, .contact-box, .section .button, .section .faq-question'
+);
+
+if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            // Появляемся при входе в экран и снова скрываемся при выходе.
+            // Благодаря этому анимация повторяется и при прокрутке вверх, и вниз.
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+            } else {
+                entry.target.classList.remove('is-visible');
+            }
+        });
+    }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -35px 0px'
+    });
+
+    revealTargets.forEach((element, index) => {
+        element.classList.add('scroll-reveal');
+        element.style.setProperty('--reveal-delay', `${Math.min(index % 5, 4) * 85}ms`);
+        revealObserver.observe(element);
+    });
+} else {
+    revealTargets.forEach(element => element.classList.add('is-visible'));
+}
+
+// Анимированное раскрытие ответов FAQ
+document.querySelectorAll('.faq-question').forEach(button => {
+    button.addEventListener('click', () => {
+        document.querySelectorAll('.faq-item').forEach(item => {
+            const answer = item.querySelector('.faq-answer');
+            if (item.classList.contains('active')) {
+                answer.style.maxHeight = '0px';
+            }
+        });
+
+        const item = button.parentElement;
+        if (!item.classList.contains('active')) {
+            const answer = item.querySelector('.faq-answer');
+            answer.style.maxHeight = `${answer.scrollHeight + 24}px`;
+        }
+    });
+});
+
 </script>
 
 </body>
