@@ -1292,73 +1292,8 @@ footer{background:linear-gradient(135deg,#66494b,#4f393c)!important;color:#fff4f
  .footer-content{gap:12px;text-align:center;align-items:center}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
-
-
-/* Заголовки карточек рядом с номерными плашками */
-#topics .card {
-    display: grid !important;
-    grid-template-columns: 58px minmax(0, 1fr) !important;
-    grid-template-rows: auto 1fr !important;
-    column-gap: 18px !important;
-    align-content: start !important;
-}
-#topics .card .card-number {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 58px;
-    height: 58px;
-    margin: 0 !important;
-    font-size: 25px !important;
-    line-height: 1 !important;
-}
-#topics .card h3 {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-    margin: 0 !important;
-}
-#topics .card p {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-top: 18px !important;
-}
-@media (max-width: 520px) {
-    #topics .card { grid-template-columns: 50px minmax(0, 1fr) !important; column-gap: 13px !important; }
-    #topics .card .card-number { width: 50px; height: 50px; font-size: 22px !important; }
-    #topics .card h3 { font-size: 19px !important; }
-}
-
-/* Точечное восстановление заголовков раздела «С чем можно обратиться» */
-#topics .section-heading h2 {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    transform: none !important;
-    color: #553b3e !important;
-    font-family: 'Playfair Display', Georgia, serif !important;
-    font-size: clamp(34px, 4.5vw, 52px) !important;
-    font-weight: 500 !important;
-    line-height: 1.15 !important;
-}
-#topics .section-heading h2 span { color: #c77d8d !important; font-style: italic !important; }
-#topics .card h3 {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    transform: none !important;
-    color: #67484b !important;
-    font-family: 'Playfair Display', Georgia, serif !important;
-    font-size: 22px !important;
-    font-weight: 600 !important;
-    line-height: 1.3 !important;
-    margin: 14px 0 10px !important;
-}
 </style>
 
-<link rel="stylesheet" href="booking-calendar.css">
 </head>
 
 <body>
@@ -1610,13 +1545,26 @@ footer{background:linear-gradient(135deg,#66494b,#4f393c)!important;color:#fff4f
             </div>
 
             <div class="form-group">
-                <label for="message">Кратко о вашем запросе</label>
-                <textarea id="message" name="message" placeholder="Что вас беспокоит?"></textarea>
+                <label for="bookingDate">Дата консультации</label>
+                <input type="date" id="bookingDate" name="date" required>
             </div>
 
-            <button type="submit" class="button">Отправить заявку</button>
+            <div class="form-group">
+                <label for="bookingTime">Время консультации</label>
+                <select id="bookingTime" name="time" required disabled>
+                    <option value="">Сначала выберите дату</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Кратко о вашем запросе</label>
+                <textarea id="message" name="message" maxlength="2000" placeholder="Что вас беспокоит?"></textarea>
+            </div>
+
+            <button type="submit" class="button" id="consultationSubmit">Отправить заявку</button>
+            <p class="form-note" id="bookingStatus" role="status" aria-live="polite"></p>
             <p class="form-note">
-                Дата и время указаны по Иркутску. После отправки заявки выбранный слот будет забронирован.
+                Доступное время: 10:00, 14:00 и 18:00 по Иркутску (UTC+8). Выбранный слот бронируется после подтверждения.
             </p>
         </form>
     </div>
@@ -1709,6 +1657,8 @@ footer{background:linear-gradient(135deg,#66494b,#4f393c)!important;color:#fff4f
     </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 const menuToggle = document.getElementById('menuToggle');
 const navLinks = document.getElementById('navLinks');
@@ -1747,14 +1697,147 @@ document.querySelectorAll('.faq-question').forEach(button => {
     });
 });
 
-document.getElementById('bookingForm').addEventListener('submit', function(event) {
-    event.preventDefault();
+// Реальная запись через Supabase. Дата и время считаются по часовому поясу Иркутска.
+const bookingForm = document.getElementById('bookingForm');
+const bookingDate = document.getElementById('bookingDate');
+const bookingTime = document.getElementById('bookingTime');
+const bookingStatus = document.getElementById('bookingStatus');
+const consultationSubmit = document.getElementById('consultationSubmit');
 
+let bookingDb = null;
+if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+    bookingDb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+} else {
+    bookingStatus.textContent = 'Сервис записи временно недоступен. Попробуйте позже.';
+    consultationSubmit.disabled = true;
+}
+
+function irkutskDateParts() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Irkutsk', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${values.year}-${values.month}-${values.day}`;
+}
+
+function irkutskTime() {
+    return new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Irkutsk', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).format(new Date());
+}
+
+bookingDate.min = irkutskDateParts();
+
+async function loadAvailableConsultationTimes() {
+    const selectedDate = bookingDate.value;
+    bookingTime.disabled = true;
+    bookingTime.innerHTML = '<option value="">Загружаем свободное время...</option>';
+    bookingStatus.textContent = '';
+
+    if (!selectedDate || !bookingDb) {
+        bookingTime.innerHTML = '<option value="">Сначала выберите дату</option>';
+        return;
+    }
+
+    const { data, error } = await bookingDb.rpc('get_shared_busy_slots', {
+        p_start_date: selectedDate,
+        p_end_date: selectedDate
+    });
+
+    if (error) {
+        bookingTime.innerHTML = '<option value="">Не удалось загрузить время</option>';
+        bookingStatus.textContent = 'Не удалось проверить свободные часы. Попробуйте обновить страницу.';
+        return;
+    }
+
+    const busy = new Set((data || []).map(row => String(row.slot_time).slice(0, 5)));
+    const slots = ['10:00', '14:00', '18:00'];
+    const nowTime = irkutskTime();
+    const available = slots.filter(slot => !busy.has(slot) && !(selectedDate === irkutskDateParts() && slot <= nowTime));
+
+    bookingTime.innerHTML = '<option value="">Выберите свободное время</option>';
+    available.forEach(slot => {
+        const option = document.createElement('option');
+        option.value = slot;
+        option.textContent = slot;
+        bookingTime.appendChild(option);
+    });
+
+    if (!available.length) {
+        bookingTime.innerHTML = '<option value="">На эту дату свободного времени нет</option>';
+        bookingStatus.textContent = 'Выберите другую дату: все доступные часы уже заняты или прошли.';
+        return;
+    }
+
+    bookingTime.disabled = false;
+}
+
+bookingDate.addEventListener('change', loadAvailableConsultationTimes);
+
+bookingForm.addEventListener('submit', async function(event) {
+    event.preventDefault();
     if (!this.reportValidity()) return;
 
-    alert('Форма заполнена. Сейчас сайт работает в демонстрационном режиме: заявка не отправлена. Для реальной записи нужно подключить отправку формы.');
+    if (!bookingDb) {
+        bookingStatus.textContent = 'Сервис записи временно недоступен. Попробуйте позже.';
+        return;
+    }
+
+    consultationSubmit.disabled = true;
+    bookingStatus.textContent = 'Проверяем время и сохраняем запись...';
+
+    const formData = new FormData(this);
+    const name = String(formData.get('name') || '').trim();
+    const phone = String(formData.get('phone') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const date = String(formData.get('date') || '');
+    const time = String(formData.get('time') || '');
+    const format = String(formData.get('format') || '');
+    const message = String(formData.get('message') || '').trim();
+
+    const { error } = await bookingDb.rpc('book_shared_slot', {
+        p_booking_date: date,
+        p_slot_time: time,
+        p_service_type: 'consultation',
+        p_name: name,
+        p_phone: phone,
+        p_email: email || null,
+        p_details: { format, message }
+    });
+
+    if (error) {
+        bookingStatus.textContent = 'Не удалось записать: ' + (error.message || 'выбранное время уже занято.');
+        consultationSubmit.disabled = false;
+        await loadAvailableConsultationTimes();
+        return;
+    }
+
+    // Telegram вызывается только после того, как слот успешно забронирован в базе.
+    let notificationError = null;
+    try {
+        const { error: notifyError } = await bookingDb.functions.invoke('telegram-notify', {
+            body: {
+                name,
+                phone,
+                email,
+                service: `Консультация (${format})`,
+                date,
+                time,
+                details: message || 'Комментарий не указан'
+            }
+        });
+        notificationError = notifyError;
+    } catch (error) {
+        notificationError = error;
+    }
 
     this.reset();
+    bookingTime.disabled = true;
+    bookingTime.innerHTML = '<option value="">Сначала выберите дату</option>';
+    bookingStatus.textContent = notificationError
+        ? 'Запись сохранена, но уведомление администратору не отправилось. Запись не потеряна.'
+        : 'Вы успешно записаны! Подтверждение отправлено администратору.';
+    consultationSubmit.disabled = false;
 });
 
 // Плавное появление разделов и карточек при прокрутке
@@ -1814,7 +1897,6 @@ document.querySelectorAll('.faq-question').forEach(button => {
 <!-- Supabase: используется тот же проект и конфигурация, что и на странице публикаций -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="booking-calendar.js"></script>
 <script>
 (() => {
     // Управление фотографией оставлено только для раздела «Обо мне».
