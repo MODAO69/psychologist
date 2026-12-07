@@ -1,3 +1,4 @@
+
 (() => {
   'use strict';
 
@@ -298,14 +299,19 @@
     }
 
     // Уведомление отправляется только после успешного сохранения брони в shared_bookings.
-    // В Telegram не передаём личный текст запроса клиента.
     let notificationFailed = false;
     try {
       const service = isTraining ? 'Тренинг' : 'Консультация';
+
+      const requestText = String(
+        data.get(isTraining ? 'comment' : 'message') || ''
+      ).trim();
+
       const notificationMessage = [
         `Новая запись: ${service}`,
         `Дата: ${dateInput.value}`,
-        `Время: ${timeInput.value} (Иркутск)`
+        `Время: ${timeInput.value} (Иркутск)`,
+        `Кратко о вашем запросе: ${requestText || '—'}`
       ].join('\n');
 
       const { error: notifyError } = await db.functions.invoke('telegram-notify', {
