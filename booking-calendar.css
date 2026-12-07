@@ -1,0 +1,58 @@
+/* Общий календарь записи для консультаций и тренингов */
+.bc-field{margin:0 0 20px;}
+.bc-field label{display:block;color:#76565d;font-size:13px;font-weight:600;margin:0 0 9px;}
+.bc-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border:1px solid rgba(191,142,148,.38);border-radius:15px;background:rgba(255,255,255,.86);color:#65494d;font:inherit;text-align:left;cursor:pointer;transition:.22s ease;box-shadow:inset 0 2px 5px rgba(102,68,70,.035);}
+.bc-trigger:hover,.bc-trigger:focus-visible{border-color:#d58e9d;background:#fff;box-shadow:0 0 0 4px rgba(213,142,157,.13);outline:none;}
+.bc-trigger-main{display:flex;align-items:center;gap:12px;min-width:0;}
+.bc-trigger-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#fae8e8;color:#bd7884;font-size:19px;}
+.bc-trigger-copy{min-width:0;}
+.bc-trigger-title{display:block;font-weight:600;color:#61464b;}
+.bc-trigger-value{display:block;margin-top:2px;color:#a38b8d;font-size:12px;}
+.bc-trigger-arrow{color:#bd8290;font-size:22px;line-height:1;}
+.bc-hidden{display:none!important;}
+.bc-status{margin:12px 0 0;color:#8b6c71;font-size:13px;line-height:1.5;}
+.bc-status:empty{display:none;}
+.bc-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(53,37,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.bc-modal.is-open{display:flex;animation:bcFade .18s ease-out;}
+.bc-dialog{width:min(440px,100%);max-height:min(760px,calc(100dvh - 36px));overflow:auto;border:1px solid rgba(255,255,255,.95);border-radius:28px;background:linear-gradient(155deg,#fffefd 0%,#fff8f6 100%);box-shadow:0 28px 90px rgba(69,43,47,.25),inset 0 1px 0 #fff;padding:24px;color:#594247;animation:bcRise .24s cubic-bezier(.2,.8,.2,1);}
+.bc-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;}
+.bc-eyebrow{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#c1848e;}
+.bc-heading{margin:4px 0 0;font:500 27px/1.2 'Playfair Display',Georgia,serif;color:#583f44;}
+.bc-close{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:#f8e9e9;color:#a76f79;font-size:22px;line-height:1;cursor:pointer;}
+.bc-step-note{margin:-5px 0 17px;color:#967d80;font-size:12px;}
+.bc-monthbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;}
+.bc-month-title{font:500 20px 'Playfair Display',Georgia,serif;color:#63474d;text-transform:capitalize;}
+.bc-month-actions{display:flex;gap:7px;}
+.bc-month-btn{width:34px;height:34px;border:1px solid #f0dddd;border-radius:11px;background:#fff;color:#b87985;font-size:20px;cursor:pointer;}
+.bc-month-btn:hover{background:#fae9e9;}
+.bc-weekdays,.bc-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;}
+.bc-weekdays{margin-bottom:7px;color:#b18f94;font-size:10px;font-weight:700;}
+.bc-weekdays span{padding:5px 0;}
+.bc-day{position:relative;aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:#654e52;font:500 13px 'DM Sans',sans-serif;cursor:pointer;transition:.16s ease;}
+.bc-day:hover:not(:disabled){background:#f9e7e8;color:#a95f70;transform:translateY(-1px);}
+.bc-day.is-today{box-shadow:inset 0 0 0 1px #e6b9bf;}
+.bc-day.is-selected{background:linear-gradient(145deg,#e9b9c0,#d78f9a);color:white;box-shadow:0 5px 13px rgba(195,119,132,.25);}
+.bc-day.has-busy:not(.is-selected)::after{content:'';position:absolute;bottom:5px;left:50%;width:4px;height:4px;transform:translateX(-50%);border-radius:50%;background:#d89aa2;}
+.bc-day:disabled{color:#d8cdcd;cursor:not-allowed;background:#f7f4f3;}
+.bc-day.is-empty{visibility:hidden;}
+.bc-calendar-hint{margin:13px 0 0;color:#aa9294;font-size:11px;}
+.bc-time-date{margin:0 0 13px;padding:10px 13px;border-radius:13px;background:#faeeee;color:#966a73;font-size:12px;text-align:center;}
+.bc-time-wheel{display:flex;flex-direction:column;gap:9px;max-height:270px;overflow:auto;padding:5px 7px;scroll-snap-type:y mandatory;overscroll-behavior:contain;}
+.bc-time-option{position:relative;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #f0e2e1;border-radius:17px;background:rgba(255,255,255,.86);color:#634a4f;text-align:left;cursor:pointer;scroll-snap-align:center;transition:.18s ease;}
+.bc-time-option:hover:not(:disabled){border-color:#e4b7bd;background:#fff8f7;transform:scale(1.015);}
+.bc-time-option.is-selected{border-color:#d995a0;background:linear-gradient(120deg,#f9e8e9,#fff6f4);box-shadow:0 5px 16px rgba(191,119,132,.12);}
+.bc-time-value{font:500 24px 'Playfair Display',Georgia,serif;letter-spacing:.02em;}
+.bc-time-sub{display:block;color:#a78c90;font-size:10px;margin-top:1px;}
+.bc-time-state{font-size:11px;color:#b17d86;}
+.bc-time-option:disabled{background:#f2f0ef;border-color:#ebe7e5;color:#c2b9b8;cursor:not-allowed;}
+.bc-time-option:disabled .bc-time-sub,.bc-time-option:disabled .bc-time-state{color:#c6bdbb;}
+.bc-actions{display:flex;gap:10px;margin-top:20px;}
+.bc-action{flex:1;min-height:46px;border:1px solid #ecd7d8;border-radius:14px;background:#fff;color:#9c7079;font:600 13px 'DM Sans',sans-serif;cursor:pointer;transition:.18s ease;}
+.bc-action.primary{border-color:#d995a0;background:linear-gradient(135deg,#e9b9c0,#d88e9a);color:#fff;box-shadow:0 7px 17px rgba(190,115,130,.2);}
+.bc-action.primary:hover:not(:disabled){filter:brightness(1.025);transform:translateY(-1px);}
+.bc-action:disabled{opacity:.42;cursor:not-allowed;}
+.bc-loading{padding:25px 10px;text-align:center;color:#a78b90;font-size:13px;}
+@keyframes bcFade{from{opacity:0}to{opacity:1}}
+@keyframes bcRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.bc-modal{padding:10px;align-items:flex-end}.bc-dialog{width:100%;max-height:calc(100dvh - 20px);padding:21px 18px 18px;border-radius:25px 25px 20px 20px}.bc-heading{font-size:25px}.bc-day{font-size:12px}.bc-time-wheel{max-height:245px}}
+@media(prefers-reduced-motion:reduce){.bc-modal.is-open,.bc-dialog{animation:none}.bc-trigger,.bc-day,.bc-time-option,.bc-action{transition:none}}
