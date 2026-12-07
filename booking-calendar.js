@@ -296,12 +296,43 @@
       }
       return;
     }
+
+    // Уведомление отправляется только после успешного сохранения брони в shared_bookings.
+    // В Telegram не передаём личный текст запроса клиента.
+    let notificationFailed = false;
+    try {
+      const service = isTraining ? 'Тренинг' : 'Консультация';
+      const notificationMessage = [
+        `Новая запись: ${service}`,
+        `Дата: ${dateInput.value}`,
+        `Время: ${timeInput.value} (Иркутск)`
+      ].join('\n');
+
+      const { error: notifyError } = await db.functions.invoke('telegram-notify', {
+        body: {
+          name,
+          phone,
+          message: notificationMessage
+        }
+      });
+
+      notificationFailed = Boolean(notifyError);
+      if (notifyError) console.error('telegram-notify:', notifyError);
+    } catch (notifyError) {
+      notificationFailed = true;
+      console.error('telegram-notify:', notifyError);
+    }
+
     form.reset();
     dateInput.value=''; timeInput.value='';
     triggerTitle.textContent='Выбрать дату и время';
     triggerValue.textContent='Время указано по Иркутску';
     busyCache.clear();
-    status.textContent='Заявка отправлена, выбранное время забронировано. Спасибо!';
+
+    status.textContent = notificationFailed
+      ? 'Время успешно забронировано, но уведомление администратору не отправилось.'
+      : 'Заявка отправлена, выбранное время забронировано. Спасибо!';
+
     if (bookingId) console.info('Booking created:',bookingId);
   }, true);
 
