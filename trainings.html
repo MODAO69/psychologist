@@ -1,0 +1,777 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренинги | Место быть</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<style>
+:root {
+ --bg:#fbf7f4;
+ --bg-light:#fffdfb;
+ --pink:#f0c6c9;
+ --pink-dark:#d47f89;
+ --pink-light:#f9e3e4;
+ --text:#403735;
+ --muted:#827674;
+ --line:#eadfda;
+ --white:#fff;
+}
+
+* {box-sizing:border-box}
+
+html {scroll-behavior:smooth}
+
+body {
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:"DM Sans",sans-serif;
+ line-height:1.65;
+}
+
+a {color:inherit;text-decoration:none}
+button,input,textarea,select {font:inherit}
+
+.container {
+ width:min(1120px,calc(100% - 44px));
+ margin:auto;
+}
+
+header {
+ position:sticky;
+ top:0;
+ z-index:20;
+ background:rgba(255,253,251,.94);
+ border-bottom:1px solid var(--line);
+ backdrop-filter:blur(14px);
+}
+
+.navbar {
+ min-height:78px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:24px;
+}
+
+.logo {
+ font:600 27px "Playfair Display",serif;
+ white-space:nowrap;
+}
+
+.logo span {color:var(--pink-dark)}
+
+.nav-links {
+ display:flex;
+ align-items:center;
+ gap:22px;
+}
+
+.nav-links a {
+ font-size:14px;
+ color:var(--muted);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+ color:var(--pink-dark);
+}
+
+.nav-button,.button {
+ border:0;
+ border-radius:30px;
+ padding:12px 21px;
+ background:var(--pink-light);
+ color:var(--text);
+ font-weight:700;
+ cursor:pointer;
+ display:inline-flex;
+ justify-content:center;
+ align-items:center;
+}
+
+.button.primary {
+ background:var(--pink-dark);
+ color:white;
+}
+
+.menu-toggle {
+ display:none;
+ border:0;
+ background:none;
+ font-size:27px;
+ color:var(--text);
+}
+
+.intro {
+ padding:82px 0 48px;
+ text-align:center;
+}
+
+.eyebrow {
+ font-size:11px;
+ letter-spacing:.16em;
+ text-transform:uppercase;
+ color:var(--pink-dark);
+ font-weight:700;
+}
+
+h1,h2,h3 {
+ font-family:"Playfair Display",serif;
+ font-weight:500;
+ line-height:1.2;
+}
+
+h1 {
+ font-size:clamp(39px,5vw,58px);
+ margin:14px 0;
+}
+
+h1 span,h2 span {color:var(--pink-dark)}
+
+.lead {
+ max-width:660px;
+ margin:0 auto;
+ color:var(--muted);
+ font-size:16px;
+}
+
+.training-list {
+ padding:12px 0 75px;
+ display:grid;
+ gap:25px;
+}
+
+.training-card {
+ background:var(--bg-light);
+ border:1px solid var(--line);
+ border-radius:26px;
+ padding:clamp(25px,4vw,42px);
+ box-shadow:0 16px 45px rgba(89,61,58,.07);
+ display:grid;
+ grid-template-columns:1fr 280px;
+ gap:30px;
+ align-items:center;
+}
+
+.training-card h2 {
+ font-size:clamp(27px,3vw,36px);
+ margin:8px 0 15px;
+}
+
+.training-card p {
+ color:var(--muted);
+ margin:0 0 12px;
+ white-space:pre-line;
+}
+
+.training-art {
+ min-height:210px;
+ border-radius:20px;
+ background:linear-gradient(145deg,#f9e3e4,#f0c6c9 55%,#e8b3ba);
+ display:grid;
+ place-items:center;
+ color:#fff;
+ font:500 66px "Playfair Display",serif;
+}
+
+.training-meta {
+ color:var(--pink-dark)!important;
+ font-size:14px;
+ font-weight:700;
+ margin-top:18px!important;
+}
+
+.booking-wrap {
+ padding:35px 0 100px;
+}
+
+.booking-card {
+ background:var(--white);
+ border:1px solid var(--line);
+ border-radius:26px;
+ padding:clamp(25px,4vw,42px);
+ box-shadow:0 16px 45px rgba(89,61,58,.07);
+ max-width:760px;
+ margin:auto;
+}
+
+.booking-card h2 {
+ text-align:center;
+ font-size:34px;
+ margin:0 0 8px;
+}
+
+.booking-card>p {
+ text-align:center;
+ color:var(--muted);
+ margin:0 0 28px;
+}
+
+.form-grid {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:16px;
+}
+
+.field {
+ display:grid;
+ gap:7px;
+}
+
+.field.full {grid-column:1/-1}
+
+.field label {
+ font-size:13px;
+ font-weight:700;
+}
+
+.field input,.field select,.field textarea,
+.admin-edit input,.admin-edit textarea {
+ width:100%;
+ border:1px solid var(--line);
+ border-radius:12px;
+ background:#fffdfb;
+ padding:13px 14px;
+ color:var(--text);
+ outline:none;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+ border-color:var(--pink-dark);
+}
+
+.field textarea {
+ min-height:105px;
+ resize:vertical;
+}
+
+.form-actions {
+ margin-top:20px;
+ display:flex;
+ align-items:center;
+ gap:14px;
+ flex-wrap:wrap;
+}
+
+.status {
+ font-size:13px;
+ color:var(--muted);
+}
+
+.admin-panel {
+ display:none;
+ margin:0 auto 30px;
+ background:#fff;
+ border:1px dashed var(--pink-dark);
+ border-radius:20px;
+ padding:24px;
+}
+
+.admin-panel h3 {margin:0 0 8px}
+
+.admin-panel p {
+ color:var(--muted);
+ font-size:13px;
+ margin:0 0 15px;
+}
+
+.admin-edit {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.admin-edit textarea {
+ min-height:110px;
+ resize:vertical;
+}
+
+.admin-edit .full {grid-column:1/-1}
+
+.admin-login {
+ margin:0 auto 24px;
+ text-align:right;
+}
+
+.admin-login button {
+ border:0;
+ background:transparent;
+ color:var(--pink-dark);
+ text-decoration:underline;
+ cursor:pointer;
+ font-size:13px;
+}
+
+footer {
+ border-top:1px solid var(--line);
+ padding:28px 0;
+ color:var(--muted);
+ font-size:13px;
+}
+
+.footer-inner {
+ display:flex;
+ justify-content:space-between;
+ gap:15px;
+ flex-wrap:wrap;
+}
+
+@media(max-width:850px) {
+ .nav-links {gap:12px}
+ .training-card {grid-template-columns:1fr 210px}
+}
+
+@media(max-width:700px) {
+ .navbar {min-height:70px}
+ .menu-toggle {display:block}
+ .nav-links {
+  display:none;
+  position:absolute;
+  top:70px;
+  left:0;
+  right:0;
+  background:var(--bg-light);
+  padding:20px 6%;
+  flex-direction:column;
+  align-items:stretch;
+  border-bottom:1px solid var(--line);
+ }
+ .nav-links.open {display:flex}
+ .nav-links a {font-size:14px;padding:7px 0}
+ .intro {padding:60px 0 35px}
+ .training-card {grid-template-columns:1fr}
+ .training-art {min-height:140px;order:-1}
+ .form-grid,.admin-edit {grid-template-columns:1fr}
+ .field.full,.admin-edit .full {grid-column:auto}
+ .admin-login {text-align:left}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="container navbar">
+  <a class="logo" href="index.html">Место быть<span>.</span></a>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <nav class="nav-links" id="navLinks">
+   <a href="index.html">Главная</a>
+   <a href="publications.html">Публикации</a>
+   <a class="active" href="trainings.html">Тренинги</a>
+   <a class="nav-button" href="#booking">Записаться</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+
+<section class="intro">
+ <div class="container">
+  <div class="eyebrow">Место для развития и новых открытий</div>
+  <h1>Наши <span>тренинги</span></h1>
+  <p class="lead">
+   Два направления для знакомства с собой,
+   своими возможностями и внутренними ресурсами.
+  </p>
+ </div>
+</section>
+
+<div class="container">
+
+ <div class="admin-login">
+  <button id="loginBtn">Войти для управления страницей</button>
+  <button id="logoutBtn" style="display:none">Выйти</button>
+ </div>
+
+ <section class="admin-panel" id="adminPanel">
+  <h3>Управление информацией о тренингах</h3>
+  <p>
+   Здесь администраторы могут менять названия,
+   описания, программу, даты и стоимость.
+  </p>
+  <div id="editors"></div>
+ </section>
+
+ <section class="training-list">
+
+  <article class="training-card">
+   <div>
+    <div class="eyebrow">Направление 01</div>
+    <h2 id="title-growth">Тренинг личностного роста</h2>
+    <p id="desc-growth">
+     Пространство для исследования своих сильных сторон,
+     целей и новых возможностей.
+    </p>
+    <p class="training-meta" id="meta-growth"></p>
+   </div>
+   <div class="training-art">01</div>
+  </article>
+
+  <article class="training-card">
+   <div>
+    <div class="eyebrow">Направление 02</div>
+    <h2 id="title-psycho">Тренинг по психогенетике</h2>
+    <p id="desc-psycho">
+     Знакомство с темой психогенетики и её подходами.
+    </p>
+    <p class="training-meta" id="meta-psycho"></p>
+   </div>
+   <div class="training-art">02</div>
+  </article>
+
+ </section>
+</div>
+
+<section class="booking-wrap" id="booking">
+ <div class="container">
+  <div class="booking-card">
+
+   <h2>Запись на <span>тренинг</span></h2>
+   <p>
+    Оставьте контактные данные,
+    и с вами свяжутся для обсуждения участия.
+   </p>
+
+   <form id="bookingForm">
+    <div class="form-grid">
+
+     <div class="field">
+      <label for="name">Ваше имя *</label>
+      <input id="name" name="name" required maxlength="120"
+       placeholder="Как к вам обращаться">
+     </div>
+
+     <div class="field">
+      <label for="phone">Телефон *</label>
+      <input id="phone" name="phone" required maxlength="40"
+       placeholder="+7 ...">
+     </div>
+
+     <div class="field full">
+      <label for="email">Электронная почта</label>
+      <input id="email" name="email" type="email" maxlength="160"
+       placeholder="name@example.com">
+     </div>
+
+     <div class="field full">
+      <label for="training">На какой тренинг хотите записаться? *</label>
+      <select id="training" name="training" required>
+       <option value="">Выберите направление</option>
+       <option value="growth">Тренинг личностного роста</option>
+       <option value="psycho">Тренинг по психогенетике</option>
+      </select>
+     </div>
+
+     <div class="field full">
+      <label for="comment">Комментарий</label>
+      <textarea id="comment" name="comment" maxlength="2000"
+       placeholder="Ваш вопрос или дополнительная информация"></textarea>
+     </div>
+
+    </div>
+
+    <div class="form-actions">
+     <button class="button primary" id="submitBtn" type="submit">
+      Отправить заявку
+     </button>
+     <span class="status" id="formStatus"></span>
+    </div>
+
+   </form>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <div class="container footer-inner">
+  <span>© Место быть. Психологическое пространство.</span>
+  <a href="index.html">Вернуться на главную</a>
+ </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+$('menuToggle').addEventListener('click',()=>{
+ $('navLinks').classList.toggle('open');
+});
+
+let db = null;
+let isAdmin = false;
+
+const defaults = [
+ {
+  slug:'growth',
+  title:'Тренинг личностного роста',
+  description:'Пространство для исследования своих сильных сторон, целей, привычных сценариев и новых возможностей.',
+  details:'',
+  schedule:'',
+  price:''
+ },
+ {
+  slug:'psycho',
+  title:'Тренинг по психогенетике',
+  description:'Знакомство с темой психогенетики и её подходами.',
+  details:'',
+  schedule:'',
+  price:''
+ }
+];
+
+let trainingData = defaults.map(x=>({...x}));
+
+function escapeHtml(value) {
+ return String(value ?? '').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function render() {
+ for (const t of trainingData) {
+  const key = t.slug;
+  $('title-'+key).textContent = t.title;
+  $('desc-'+key).textContent =
+   [t.description,t.details].filter(Boolean).join('\n\n');
+
+  $('meta-'+key).textContent =
+   [t.schedule,t.price].filter(Boolean).join(' · ');
+ }
+
+ if (isAdmin) renderEditors();
+}
+
+function renderEditors() {
+ $('editors').innerHTML = trainingData.map(t=>`
+  <div class="admin-edit" data-slug="${t.slug}"
+   style="padding:18px 0;border-top:1px solid var(--line)">
+
+   <div class="full">
+    <strong>${t.slug==='growth'?'Личностный рост':'Психогенетика'}</strong>
+   </div>
+
+   <div class="full">
+    <label>Название</label>
+    <input data-field="title" maxlength="180"
+     value="${escapeHtml(t.title)}">
+   </div>
+
+   <div class="full">
+    <label>Краткое описание</label>
+    <textarea data-field="description" maxlength="5000">${escapeHtml(t.description)}</textarea>
+   </div>
+
+   <div class="full">
+    <label>Дополнительная информация / программа</label>
+    <textarea data-field="details" maxlength="8000"
+     placeholder="Программа, расписание, для кого тренинг...">${escapeHtml(t.details)}</textarea>
+   </div>
+
+   <div>
+    <label>Даты и формат</label>
+    <input data-field="schedule" maxlength="300"
+     value="${escapeHtml(t.schedule)}"
+     placeholder="Дата, время, онлайн/очно">
+   </div>
+
+   <div>
+    <label>Стоимость</label>
+    <input data-field="price" maxlength="100"
+     value="${escapeHtml(t.price)}"
+     placeholder="Например: 3 000 ₽">
+   </div>
+
+   <div class="full">
+    <button class="button primary save-training" type="button">
+     Сохранить информацию
+    </button>
+    <span class="status save-status"></span>
+   </div>
+
+  </div>
+ `).join('');
+
+ document.querySelectorAll('.save-training').forEach(btn=>{
+  btn.addEventListener('click',saveTraining);
+ });
+}
+
+async function init() {
+ if (!window.supabase ||
+     !window.SUPABASE_URL ||
+     !window.SUPABASE_ANON_KEY) {
+  $('formStatus').textContent =
+   'Не найдены настройки Supabase. Проверьте supabase-config.js.';
+  return;
+ }
+
+ db = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_ANON_KEY
+ );
+
+ await loadTrainings();
+
+ const {data:{session}} = await db.auth.getSession();
+
+ if (session) await setUser(session.user);
+
+ db.auth.onAuthStateChange((_event,session)=>{
+  setUser(session?.user || null);
+ });
+}
+
+async function loadTrainings() {
+ const {data,error} = await db.from('trainings').select('*');
+
+ if (!error && data?.length) {
+  trainingData = defaults.map(d=>({
+   ...d,
+   ...(data.find(x=>x.slug===d.slug)||{})
+  }));
+ }
+
+ render();
+}
+
+async function setUser(user) {
+ isAdmin = false;
+
+ if (user) {
+  const {data} = await db.from('profiles')
+   .select('role')
+   .eq('id',user.id)
+   .maybeSingle();
+
+  isAdmin = data?.role === 'admin';
+ }
+
+ $('adminPanel').style.display = isAdmin ? 'block' : 'none';
+ $('loginBtn').style.display = user ? 'none' : 'inline';
+ $('logoutBtn').style.display = user ? 'inline' : 'none';
+
+ render();
+}
+
+async function saveTraining(event) {
+ if (!isAdmin) return;
+
+ const wrap = event.currentTarget.closest('[data-slug]');
+ const slug = wrap.dataset.slug;
+
+ const values = {};
+
+ wrap.querySelectorAll('[data-field]').forEach(el=>{
+  values[el.dataset.field] = el.value.trim();
+ });
+
+ const row = {
+  slug,
+  ...values,
+  updated_at:new Date().toISOString()
+ };
+
+ const {error} = await db.from('trainings')
+  .upsert(row,{onConflict:'slug'});
+
+ wrap.querySelector('.save-status').textContent =
+  error ? 'Ошибка: '+error.message : 'Сохранено';
+
+ if (!error) {
+  trainingData = trainingData.map(t=>
+   t.slug===slug ? {...t,...row} : t
+  );
+  render();
+ }
+}
+
+$('loginBtn').addEventListener('click',async()=>{
+ if (!db) {
+  alert('Supabase не настроен.');
+  return;
+ }
+
+ const email = prompt('Email администратора:');
+ if (!email) return;
+
+ const password = prompt('Пароль:');
+ if (!password) return;
+
+ const {error} = await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if (error) alert('Не удалось войти: '+error.message);
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
+ await db.auth.signOut();
+});
+
+$('bookingForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ if (!db) {
+  $('formStatus').textContent='Сервис записи пока не настроен.';
+  return;
+ }
+
+ const form = new FormData(e.currentTarget);
+ const slug = form.get('training');
+
+ const selected = trainingData.find(t=>t.slug===slug);
+
+ if (!selected) {
+  $('formStatus').textContent='Выберите тренинг.';
+  return;
+ }
+
+ $('submitBtn').disabled=true;
+ $('formStatus').textContent='Отправляем заявку...';
+
+ const payload = {
+  name:form.get('name').trim(),
+  phone:form.get('phone').trim(),
+  email:form.get('email').trim() || null,
+  training_slug:slug,
+  training_title:selected.title,
+  comment:form.get('comment').trim() || null
+ };
+
+ const {error} = await db.from('training_bookings').insert(payload);
+
+ $('submitBtn').disabled=false;
+
+ if (error) {
+  $('formStatus').textContent='Не удалось отправить заявку: '+error.message;
+ } else {
+  e.currentTarget.reset();
+  $('formStatus').textContent='Заявка отправлена. Спасибо!';
+ }
+});
+
+init();
+</script>
+
+</body>
+</html>
