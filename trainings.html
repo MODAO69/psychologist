@@ -1,0 +1,897 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренинги | Место быть</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<style>
+:root {
+ --bg:#fbf7f4;
+ --bg-light:#fffdfb;
+ --pink:#f0c6c9;
+ --pink-dark:#d47f89;
+ --pink-light:#f9e3e4;
+ --text:#403735;
+ --muted:#827674;
+ --line:#eadfda;
+ --white:#fff;
+}
+
+* {box-sizing:border-box}
+
+html {scroll-behavior:smooth}
+
+body {
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:"DM Sans",sans-serif;
+ line-height:1.65;
+}
+
+a {color:inherit;text-decoration:none}
+button,input,textarea,select {font:inherit}
+
+.container {
+ width:min(1120px,calc(100% - 44px));
+ margin:auto;
+}
+
+header {
+ position:sticky;
+ top:0;
+ z-index:20;
+ background:rgba(255,253,251,.94);
+ border-bottom:1px solid var(--line);
+ backdrop-filter:blur(14px);
+}
+
+.navbar {
+ min-height:78px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:24px;
+}
+
+.logo {
+ font:600 27px "Playfair Display",serif;
+ white-space:nowrap;
+}
+
+.logo span {color:var(--pink-dark)}
+
+.nav-links {
+ display:flex;
+ align-items:center;
+ gap:22px;
+}
+
+.nav-links a {
+ font-size:14px;
+ color:var(--muted);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+ color:var(--pink-dark);
+}
+
+.nav-button,.button {
+ border:0;
+ border-radius:30px;
+ padding:12px 21px;
+ background:var(--pink-light);
+ color:var(--text);
+ font-weight:700;
+ cursor:pointer;
+ display:inline-flex;
+ justify-content:center;
+ align-items:center;
+}
+
+.button.primary {
+ background:var(--pink-dark);
+ color:white;
+}
+
+.menu-toggle {
+ display:none;
+ border:0;
+ background:none;
+ font-size:27px;
+ color:var(--text);
+}
+
+.intro {
+ padding:82px 0 48px;
+ text-align:center;
+}
+
+.eyebrow {
+ font-size:11px;
+ letter-spacing:.16em;
+ text-transform:uppercase;
+ color:var(--pink-dark);
+ font-weight:700;
+}
+
+h1,h2,h3 {
+ font-family:"Playfair Display",serif;
+ font-weight:500;
+ line-height:1.2;
+}
+
+h1 {
+ font-size:clamp(39px,5vw,58px);
+ margin:14px 0;
+}
+
+h1 span,h2 span {color:var(--pink-dark)}
+
+.lead {
+ max-width:660px;
+ margin:0 auto;
+ color:var(--muted);
+ font-size:16px;
+}
+
+.training-list {
+ padding:12px 0 75px;
+ display:grid;
+ gap:25px;
+}
+
+.training-card {
+ background:var(--bg-light);
+ border:1px solid var(--line);
+ border-radius:26px;
+ padding:clamp(25px,4vw,42px);
+ box-shadow:0 16px 45px rgba(89,61,58,.07);
+ display:grid;
+ grid-template-columns:1fr 280px;
+ gap:30px;
+ align-items:center;
+}
+
+.training-card h2 {
+ font-size:clamp(27px,3vw,36px);
+ margin:8px 0 15px;
+}
+
+.training-card p {
+ color:var(--muted);
+ margin:0 0 12px;
+ white-space:pre-line;
+}
+
+.training-art {
+ min-height:210px;
+ border-radius:20px;
+ background:linear-gradient(145deg,#f9e3e4,#f0c6c9 55%,#e8b3ba);
+ display:grid;
+ place-items:center;
+ color:#fff;
+ font:500 66px "Playfair Display",serif;
+}
+
+.training-meta {
+ color:var(--pink-dark)!important;
+ font-size:14px;
+ font-weight:700;
+ margin-top:18px!important;
+}
+
+.booking-wrap {
+ padding:35px 0 100px;
+}
+
+.booking-card {
+ background:var(--white);
+ border:1px solid var(--line);
+ border-radius:26px;
+ padding:clamp(25px,4vw,42px);
+ box-shadow:0 16px 45px rgba(89,61,58,.07);
+ max-width:760px;
+ margin:auto;
+}
+
+.booking-card h2 {
+ text-align:center;
+ font-size:34px;
+ margin:0 0 8px;
+}
+
+.booking-card>p {
+ text-align:center;
+ color:var(--muted);
+ margin:0 0 28px;
+}
+
+.form-grid {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:16px;
+}
+
+.field {
+ display:grid;
+ gap:7px;
+}
+
+.field.full {grid-column:1/-1}
+
+.field label {
+ font-size:13px;
+ font-weight:700;
+}
+
+.field input,.field select,.field textarea,
+.admin-edit input,.admin-edit textarea {
+ width:100%;
+ border:1px solid var(--line);
+ border-radius:12px;
+ background:#fffdfb;
+ padding:13px 14px;
+ color:var(--text);
+ outline:none;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+ border-color:var(--pink-dark);
+}
+
+.field textarea {
+ min-height:105px;
+ resize:vertical;
+}
+
+.form-actions {
+ margin-top:20px;
+ display:flex;
+ align-items:center;
+ gap:14px;
+ flex-wrap:wrap;
+}
+
+.status {
+ font-size:13px;
+ color:var(--muted);
+}
+
+.admin-panel {
+ display:none;
+ margin:0 auto 30px;
+ background:#fff;
+ border:1px dashed var(--pink-dark);
+ border-radius:20px;
+ padding:24px;
+}
+
+.admin-panel h3 {margin:0 0 8px}
+
+.admin-panel p {
+ color:var(--muted);
+ font-size:13px;
+ margin:0 0 15px;
+}
+
+.admin-edit {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.admin-edit textarea {
+ min-height:110px;
+ resize:vertical;
+}
+
+.admin-edit .full {grid-column:1/-1}
+
+.admin-login {
+ margin:0 auto 24px;
+ text-align:right;
+}
+
+.admin-login button {
+ border:0;
+ background:transparent;
+ color:var(--pink-dark);
+ text-decoration:underline;
+ cursor:pointer;
+ font-size:13px;
+}
+
+footer {
+ border-top:1px solid var(--line);
+ padding:28px 0;
+ color:var(--muted);
+ font-size:13px;
+}
+
+.footer-inner {
+ display:flex;
+ justify-content:space-between;
+ gap:15px;
+ flex-wrap:wrap;
+}
+
+@media(max-width:850px) {
+ .nav-links {gap:12px}
+ .training-card {grid-template-columns:1fr 210px}
+}
+
+@media(max-width:700px) {
+ .navbar {min-height:70px}
+ .menu-toggle {display:block}
+ .nav-links {
+  display:none;
+  position:absolute;
+  top:70px;
+  left:0;
+  right:0;
+  background:var(--bg-light);
+  padding:20px 6%;
+  flex-direction:column;
+  align-items:stretch;
+  border-bottom:1px solid var(--line);
+ }
+ .nav-links.open {display:flex}
+ .nav-links a {font-size:14px;padding:7px 0}
+ .intro {padding:60px 0 35px}
+ .training-card {grid-template-columns:1fr}
+ .training-art {min-height:140px;order:-1}
+ .form-grid,.admin-edit {grid-template-columns:1fr}
+ .field.full,.admin-edit .full {grid-column:auto}
+ .admin-login {text-align:left}
+}
+
+/* Botanical 3D accents: декоративный слой не перехватывает клики и не закрывает контент */
+body { position:relative; isolation:isolate; }
+.botanical-layer { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+body > header, body > main, body > footer, body > .cookie-note { position:relative; z-index:1; }
+.botanical-spray { position:absolute; width:190px; height:250px; opacity:.72; filter:drop-shadow(8px 14px 12px rgba(48,75,54,.16)); transform-style:preserve-3d; animation:botanicalFloat 9s ease-in-out infinite; }
+.botanical-spray .stem { position:absolute; left:50%; top:12%; width:2px; height:78%; border-radius:4px; background:linear-gradient(90deg,#9baa86,#506d55,#c3cba9); transform:rotate(23deg); box-shadow:1px 0 2px #fff8; }
+.botanical-spray .leaf { position:absolute; width:57px; height:28px; border-radius:100% 0 100% 0; background:linear-gradient(135deg,#dce5c8 0%,#8fa783 38%,#58745c 78%,#3f5d49 100%); box-shadow:inset 4px 3px 7px rgba(255,255,255,.55), inset -5px -5px 8px rgba(35,67,44,.25), 5px 8px 10px rgba(42,65,43,.16); transform-origin:0 100%; }
+.botanical-spray .leaf::after { content:""; position:absolute; left:7px; top:14px; width:46px; height:1px; background:rgba(244,247,226,.65); transform:rotate(-17deg); }
+.botanical-spray .leaf:nth-child(2) { left:45%; top:12%; transform:rotate(-34deg) scale(.86); }
+.botanical-spray .leaf:nth-child(3) { left:4%; top:27%; transform:rotate(145deg) scale(.9); }
+.botanical-spray .leaf:nth-child(4) { left:48%; top:43%; transform:rotate(-28deg) scale(.78); }
+.botanical-spray .leaf:nth-child(5) { left:1%; top:59%; transform:rotate(148deg) scale(.82); }
+.botanical-spray .leaf:nth-child(6) { left:48%; top:73%; transform:rotate(-24deg) scale(.7); }
+.botanical-spray .bud { position:absolute; width:34px; height:34px; right:8%; top:2%; border-radius:50% 50% 48% 10%; background:radial-gradient(circle at 32% 28%,#fff8f4 0 8%,#f6cbd0 27%,#d98593 68%,#a95f70 100%); box-shadow:inset -5px -5px 9px #99586b55, 5px 7px 12px #9a647044; transform:rotate(25deg); }
+.botanical-orb { position:absolute; width:76px; height:76px; border-radius:50%; background:radial-gradient(circle at 28% 22%,#fff 0 4%,#fff9 7%,#f4cbd0 25%,#d98d9b 65%,#b86f7d 100%); box-shadow:inset -10px -12px 20px #864b5b33, 12px 18px 28px #8e5c6240; opacity:.5; animation:orbDrift 11s ease-in-out infinite; }
+@keyframes botanicalFloat { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-13px) rotate(2deg); } }
+@keyframes orbDrift { 0%,100% { transform:translate3d(0,0,0); } 50% { transform:translate3d(0,-17px,0); } }
+button, .button, .nav-button, a.button { -webkit-tap-highlight-color:transparent; }
+button:active, .button:active, .nav-button:active { transform:translateY(2px) scale(.975); box-shadow:0 3px 9px rgba(145,82,94,.18)!important; }
+.button, .nav-button { box-shadow:0 8px 20px rgba(212,127,137,.16); }
+.button:hover, .nav-button:hover { transform:translateY(-3px); box-shadow:0 13px 26px rgba(190,105,120,.27); }
+.card, .method, .price-card, .training-card, .booking-card, .booking-form { box-shadow:0 18px 42px rgba(105,73,70,.09), 0 3px 9px rgba(212,127,137,.07); }
+@media (max-width:760px) { .botanical-spray { transform:scale(.62); opacity:.42; } .botanical-orb { width:48px; height:48px; opacity:.3; } }
+@media (prefers-reduced-motion:reduce) { .botanical-spray,.botanical-orb { animation:none!important; } }
+
+/* Тренинги: более собранная композиция с вертикальными ветвями у карточек */
+.botanical-layer .spray-a { left:-78px; top:28%; transform:rotate(-15deg) scale(.92); }
+.botanical-layer .spray-b { right:-76px; top:58%; transform:rotate(165deg) scale(1.05); animation-delay:-3s; }
+.botanical-layer .orb-a { right:9%; top:16%; width:58px; height:58px; }
+.training-card { position:relative; overflow:visible; isolation:isolate; }
+.training-card::after { content:""; position:absolute; right:-13px; top:22px; width:54px; height:54px; border-radius:50% 50% 4px 50%; background:radial-gradient(circle at 30% 25%,#fff8f4,#f3c6cd 48%,#c77d8b 100%); box-shadow:inset -6px -8px 12px #8b4f5b33,7px 11px 18px #8b626233; transform:rotate(28deg); z-index:-1; }
+.training-art { position:relative; box-shadow:inset 0 2px 3px #fff8, inset 0 -18px 28px #a95f7025, 0 15px 25px #b96e7c24; }
+.training-art::before { content:""; position:absolute; width:90px; height:90px; border:1px solid #fff9; border-radius:50%; box-shadow:0 0 0 10px #fff2,0 0 0 22px #fff1; }
+
+
+/* Мягкое переключение страниц и появление текста */
+html { scroll-behavior:smooth; }
+body { opacity:1; transition:opacity .28s ease, transform .28s ease; }
+body.page-leaving { opacity:0; transform:translateY(8px); }
+body.page-entering main > * { animation:pageSectionIn .72s cubic-bezier(.2,.72,.2,1) both; }
+body.page-entering main > *:nth-child(2) { animation-delay:.07s; }
+body.page-entering main > *:nth-child(3) { animation-delay:.13s; }
+body.page-entering main > *:nth-child(4) { animation-delay:.19s; }
+body.page-entering main h1,
+body.page-entering main h2,
+body.page-entering main h3,
+body.page-entering main p,
+body.page-entering main .eyebrow,
+body.page-entering main .button,
+body.page-entering main .nav-button { animation:textIn .68s cubic-bezier(.2,.72,.2,1) both; }
+body.page-entering main h1 { animation-delay:.10s; }
+body.page-entering main p { animation-delay:.18s; }
+body.page-entering main .button { animation-delay:.25s; }
+@keyframes pageSectionIn { from { opacity:0; transform:translateY(18px); filter:blur(3px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+@keyframes textIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.nav-links a { position:relative; transition:color .25s ease, background .25s ease, transform .25s ease; }
+.nav-links a:not(.nav-button):active { transform:scale(.96); }
+.nav-links a:not(.nav-button)::after { transition:transform .32s cubic-bezier(.2,.7,.2,1), opacity .25s ease; transform-origin:left center; }
+@media (prefers-reduced-motion:reduce) {
+ html { scroll-behavior:auto; }
+ body, body.page-leaving { transition:none; transform:none; }
+ body.page-entering main > *, body.page-entering main h1, body.page-entering main h2,
+ body.page-entering main h3, body.page-entering main p, body.page-entering main .eyebrow,
+ body.page-entering main .button, body.page-entering main .nav-button { animation:none!important; }
+}
+
+
+/* Photo-led pink botanical theme, visually aligned with the main landing page */
+body { background:#f8efec; }
+header { background:rgba(255,248,246,.88); border-color:rgba(255,255,255,.5); box-shadow:0 8px 30px rgba(91,58,58,.06); }
+.intro { position:relative; isolation:isolate; overflow:hidden; min-height:440px; display:flex; align-items:center; justify-content:center; padding:125px 0 65px; color:#fff8f5; background:linear-gradient(90deg,rgba(74,47,48,.56),rgba(85,53,54,.22)),url('pink-botanical-room.png') center 43%/cover no-repeat; }
+.intro::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(0deg,rgba(55,34,35,.28),transparent 55%); }
+.intro .container { position:relative; z-index:1; }
+.intro .eyebrow { color:#f5b5c1; }
+.intro h1 { color:#fff8f5; font-size:clamp(48px,7vw,78px); text-shadow:0 5px 25px rgba(49,28,29,.2); }
+.intro h1 span { color:#f4a1b3; }
+.intro .lead { color:rgba(255,248,245,.92); }
+.training-card,.booking-card,.admin-panel { border:1px solid rgba(255,255,255,.78); border-radius:26px; background:linear-gradient(145deg,rgba(255,251,249,.95),rgba(250,231,231,.9)); box-shadow:0 20px 50px rgba(100,62,66,.11),inset 0 1px 0 #fff; }
+.training-card { transition:transform .32s ease,box-shadow .32s ease; }
+.training-card:hover { transform:translateY(-5px); box-shadow:0 27px 58px rgba(100,62,66,.16); }
+.training-art { border-radius:24px; box-shadow:inset 0 2px 3px #fff9,0 18px 32px rgba(132,75,86,.2); }
+.button,.nav-button { box-shadow:0 9px 24px rgba(212,127,137,.2),inset 0 1px 0 #fff9; transition:transform .25s,box-shadow .25s; }
+.button:hover,.nav-button:hover { transform:translateY(-3px); box-shadow:0 14px 30px rgba(190,105,120,.27); }
+.button:active,.nav-button:active { transform:translateY(2px) scale(.975); }
+@media(max-width:700px) { .intro { min-height:370px; padding:100px 0 50px; background-position:60% center; } }
+
+</style>
+</head>
+
+<body>
+<div class="botanical-layer" aria-hidden="true"><div class="botanical-spray spray-a"><i class="stem"></i><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i><i class="bud"></i></div><div class="botanical-spray spray-b"><i class="stem"></i><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i><i class="bud"></i></div><i class="botanical-orb orb-a"></i></div>
+
+
+<header>
+ <div class="container navbar">
+  <a class="logo" href="index.html">Место быть<span>.</span></a>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <nav class="nav-links" id="navLinks">
+   <a href="index.html">Главная</a>
+   <a href="publications.html">Публикации</a>
+   <a class="active" href="trainings.html">Тренинги</a>
+   <a class="nav-button" href="#booking">Записаться</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+
+<section class="intro">
+ <div class="container">
+  <div class="eyebrow">Место для развития и новых открытий</div>
+  <h1>Наши <span>тренинги</span></h1>
+  <p class="lead">
+   Два направления для знакомства с собой,
+   своими возможностями и внутренними ресурсами.
+  </p>
+ </div>
+</section>
+
+<div class="container">
+
+ <div class="admin-login">
+  <button id="loginBtn">Войти для управления страницей</button>
+  <button id="logoutBtn" style="display:none">Выйти</button>
+ </div>
+
+ <section class="admin-panel" id="adminPanel">
+  <h3>Управление информацией о тренингах</h3>
+  <p>
+   Здесь администраторы могут менять названия,
+   описания, программу, даты и стоимость.
+  </p>
+  <div id="editors"></div>
+ </section>
+
+ <section class="training-list">
+
+  <article class="training-card">
+   <div>
+    <div class="eyebrow">Направление 01</div>
+    <h2 id="title-growth">Тренинг личностного роста</h2>
+    <p id="desc-growth">
+     Пространство для исследования своих сильных сторон,
+     целей и новых возможностей.
+    </p>
+    <p class="training-meta" id="meta-growth"></p>
+   </div>
+   <div class="training-art">01</div>
+  </article>
+
+  <article class="training-card">
+   <div>
+    <div class="eyebrow">Направление 02</div>
+    <h2 id="title-psycho">Тренинг по психогенетике</h2>
+    <p id="desc-psycho">
+     Знакомство с темой психогенетики и её подходами.
+    </p>
+    <p class="training-meta" id="meta-psycho"></p>
+   </div>
+   <div class="training-art">02</div>
+  </article>
+
+ </section>
+</div>
+
+<section class="booking-wrap" id="booking">
+ <div class="container">
+  <div class="booking-card">
+
+   <h2>Запись на <span>тренинг</span></h2>
+   <p>
+    Оставьте контактные данные,
+    и с вами свяжутся для обсуждения участия.
+   </p>
+
+   <form id="bookingForm">
+    <div class="form-grid">
+
+     <div class="field">
+      <label for="name">Ваше имя *</label>
+      <input id="name" name="name" required maxlength="120"
+       placeholder="Как к вам обращаться">
+     </div>
+
+     <div class="field">
+      <label for="phone">Телефон *</label>
+      <input id="phone" name="phone" required maxlength="40"
+       placeholder="+7 ...">
+     </div>
+
+     <div class="field full">
+      <label for="email">Электронная почта</label>
+      <input id="email" name="email" type="email" maxlength="160"
+       placeholder="name@example.com">
+     </div>
+
+     <div class="field full">
+      <label for="training">На какой тренинг хотите записаться? *</label>
+      <select id="training" name="training" required>
+       <option value="">Выберите направление</option>
+       <option value="growth">Тренинг личностного роста</option>
+       <option value="psycho">Тренинг по психогенетике</option>
+      </select>
+     </div>
+
+     <div class="field full">
+      <label for="comment">Комментарий</label>
+      <textarea id="comment" name="comment" maxlength="2000"
+       placeholder="Ваш вопрос или дополнительная информация"></textarea>
+     </div>
+
+    </div>
+
+    <div class="form-actions">
+     <button class="button primary" id="submitBtn" type="submit">
+      Отправить заявку
+     </button>
+     <span class="status" id="formStatus"></span>
+    </div>
+
+   </form>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <div class="container footer-inner">
+  <span>© Место быть. Психологическое пространство.</span>
+  <a href="index.html">Вернуться на главную</a>
+ </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+$('menuToggle').addEventListener('click',()=>{
+ $('navLinks').classList.toggle('open');
+});
+
+let db = null;
+let isAdmin = false;
+
+const defaults = [
+ {
+  slug:'growth',
+  title:'Тренинг личностного роста',
+  description:'Пространство для исследования своих сильных сторон, целей, привычных сценариев и новых возможностей.',
+  details:'',
+  schedule:'',
+  price:''
+ },
+ {
+  slug:'psycho',
+  title:'Тренинг по психогенетике',
+  description:'Знакомство с темой психогенетики и её подходами.',
+  details:'',
+  schedule:'',
+  price:''
+ }
+];
+
+let trainingData = defaults.map(x=>({...x}));
+
+function escapeHtml(value) {
+ return String(value ?? '').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function render() {
+ for (const t of trainingData) {
+  const key = t.slug;
+  $('title-'+key).textContent = t.title;
+  $('desc-'+key).textContent =
+   [t.description,t.details].filter(Boolean).join('\n\n');
+
+  $('meta-'+key).textContent =
+   [t.schedule,t.price].filter(Boolean).join(' · ');
+ }
+
+ if (isAdmin) renderEditors();
+}
+
+function renderEditors() {
+ $('editors').innerHTML = trainingData.map(t=>`
+  <div class="admin-edit" data-slug="${t.slug}"
+   style="padding:18px 0;border-top:1px solid var(--line)">
+
+   <div class="full">
+    <strong>${t.slug==='growth'?'Личностный рост':'Психогенетика'}</strong>
+   </div>
+
+   <div class="full">
+    <label>Название</label>
+    <input data-field="title" maxlength="180"
+     value="${escapeHtml(t.title)}">
+   </div>
+
+   <div class="full">
+    <label>Краткое описание</label>
+    <textarea data-field="description" maxlength="5000">${escapeHtml(t.description)}</textarea>
+   </div>
+
+   <div class="full">
+    <label>Дополнительная информация / программа</label>
+    <textarea data-field="details" maxlength="8000"
+     placeholder="Программа, расписание, для кого тренинг...">${escapeHtml(t.details)}</textarea>
+   </div>
+
+   <div>
+    <label>Даты и формат</label>
+    <input data-field="schedule" maxlength="300"
+     value="${escapeHtml(t.schedule)}"
+     placeholder="Дата, время, онлайн/очно">
+   </div>
+
+   <div>
+    <label>Стоимость</label>
+    <input data-field="price" maxlength="100"
+     value="${escapeHtml(t.price)}"
+     placeholder="Например: 3 000 ₽">
+   </div>
+
+   <div class="full">
+    <button class="button primary save-training" type="button">
+     Сохранить информацию
+    </button>
+    <span class="status save-status"></span>
+   </div>
+
+  </div>
+ `).join('');
+
+ document.querySelectorAll('.save-training').forEach(btn=>{
+  btn.addEventListener('click',saveTraining);
+ });
+}
+
+async function init() {
+ if (!window.supabase ||
+     !window.SUPABASE_URL ||
+     !window.SUPABASE_ANON_KEY) {
+  $('formStatus').textContent =
+   'Не найдены настройки Supabase. Проверьте supabase-config.js.';
+  return;
+ }
+
+ db = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_ANON_KEY
+ );
+
+ await loadTrainings();
+
+ const {data:{session}} = await db.auth.getSession();
+
+ if (session) await setUser(session.user);
+
+ db.auth.onAuthStateChange((_event,session)=>{
+  setUser(session?.user || null);
+ });
+}
+
+async function loadTrainings() {
+ const {data,error} = await db.from('trainings').select('*');
+
+ if (!error && data?.length) {
+  trainingData = defaults.map(d=>({
+   ...d,
+   ...(data.find(x=>x.slug===d.slug)||{})
+  }));
+ }
+
+ render();
+}
+
+async function setUser(user) {
+ isAdmin = false;
+
+ if (user) {
+  const {data} = await db.from('profiles')
+   .select('role')
+   .eq('id',user.id)
+   .maybeSingle();
+
+  isAdmin = data?.role === 'admin';
+ }
+
+ $('adminPanel').style.display = isAdmin ? 'block' : 'none';
+ $('loginBtn').style.display = user ? 'none' : 'inline';
+ $('logoutBtn').style.display = user ? 'inline' : 'none';
+
+ render();
+}
+
+async function saveTraining(event) {
+ if (!isAdmin) return;
+
+ const wrap = event.currentTarget.closest('[data-slug]');
+ const slug = wrap.dataset.slug;
+
+ const values = {};
+
+ wrap.querySelectorAll('[data-field]').forEach(el=>{
+  values[el.dataset.field] = el.value.trim();
+ });
+
+ const row = {
+  slug,
+  ...values,
+  updated_at:new Date().toISOString()
+ };
+
+ const {error} = await db.from('trainings')
+  .upsert(row,{onConflict:'slug'});
+
+ wrap.querySelector('.save-status').textContent =
+  error ? 'Ошибка: '+error.message : 'Сохранено';
+
+ if (!error) {
+  trainingData = trainingData.map(t=>
+   t.slug===slug ? {...t,...row} : t
+  );
+  render();
+ }
+}
+
+$('loginBtn').addEventListener('click',async()=>{
+ if (!db) {
+  alert('Supabase не настроен.');
+  return;
+ }
+
+ const email = prompt('Email администратора:');
+ if (!email) return;
+
+ const password = prompt('Пароль:');
+ if (!password) return;
+
+ const {error} = await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if (error) alert('Не удалось войти: '+error.message);
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
+ await db.auth.signOut();
+});
+
+$('bookingForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ if (!db) {
+  $('formStatus').textContent='Сервис записи пока не настроен.';
+  return;
+ }
+
+ const form = new FormData(e.currentTarget);
+ const slug = form.get('training');
+
+ const selected = trainingData.find(t=>t.slug===slug);
+
+ if (!selected) {
+  $('formStatus').textContent='Выберите тренинг.';
+  return;
+ }
+
+ $('submitBtn').disabled=true;
+ $('formStatus').textContent='Отправляем заявку...';
+
+ const payload = {
+  name:form.get('name').trim(),
+  phone:form.get('phone').trim(),
+  email:form.get('email').trim() || null,
+  training_slug:slug,
+  training_title:selected.title,
+  comment:form.get('comment').trim() || null
+ };
+
+ const {error} = await db.from('training_bookings').insert(payload);
+
+ $('submitBtn').disabled=false;
+
+ if (error) {
+  $('formStatus').textContent='Не удалось отправить заявку: '+error.message;
+ } else {
+  e.currentTarget.reset();
+  $('formStatus').textContent='Заявка отправлена. Спасибо!';
+ }
+});
+
+init();
+</script>
+
+<script>
+
+// Переключение между страницами: плавное затухание текущей и мягкое появление следующей.
+(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+        document.body.classList.add('page-entering');
+        window.setTimeout(() => document.body.classList.remove('page-entering'), 950);
+    }
+    document.querySelectorAll('.nav-links a[href]').forEach(link => {
+        link.addEventListener('click', event => {
+            const url = new URL(link.href, window.location.href);
+            const samePage = url.origin === location.origin && url.pathname === location.pathname;
+            if (samePage && url.hash) {
+                const target = document.querySelector(url.hash);
+                if (target) {
+                    event.preventDefault();
+                    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+                    history.pushState(null, '', url.hash);
+                }
+                return;
+            }
+            if (url.origin !== location.origin || link.target === '_blank' || event.defaultPrevented || reduceMotion) return;
+            event.preventDefault();
+            document.body.classList.add('page-leaving');
+            window.setTimeout(() => { window.location.href = url.href; }, 260);
+        });
+    });
+})();
+
+</script>
+</body>
+</html>
